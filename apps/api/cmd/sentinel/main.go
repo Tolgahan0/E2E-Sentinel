@@ -292,6 +292,8 @@ func run(migrateOnly bool) error {
 		UpdateCheck:        updateStore,
 		UpdateCheckEnabled: cfg.UpdateCheckEnabled,
 		Logger:             logger,
+
+		DockerWorkspaceHostPath: os.Getenv("SENTINEL_DOCKER_WORKSPACE_HOST_PATH"),
 	}
 
 	// GitHub CI (spec-external addition — poll-triggered, see

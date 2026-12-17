@@ -74,20 +74,33 @@ services:
 
 func TestDiscoverProject_EnrichesWithRunningContainerStatus(t *testing.T) {
 	deps := newTestDeps(nil, nil)
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	deps.Docker = fakeDockerLister{
 		containers: []dockerclient.Container{
 			{
 				Names:  []string{"/fixture-api-1"},
 				State:  "running",
 				Status: "Up 2 minutes (healthy)",
-				Labels: map[string]string{dockerclient.LabelComposeService: "api"},
-				Ports:  []dockerclient.ContainerPort{{PrivatePort: 8080, PublicPort: 8080, Type: "tcp"}},
+				Labels: map[string]string{
+					dockerclient.LabelComposeService:     "api",
+					dockerclient.LabelComposeConfigFiles: filepath.Join(dir, "docker-compose.yml"),
+				},
+				Ports: []dockerclient.ContainerPort{{PrivatePort: 8080, PublicPort: 8080, Type: "tcp"}},
+			},
+			{
+				Names: []string{"/unrelated-api-1"},
+				State: "running",
+				Labels: map[string]string{
+					dockerclient.LabelComposeService:     "api",
+					dockerclient.LabelComposeConfigFiles: filepath.Join(dir, "other", "docker-compose.yml"),
+				},
 			},
 		},
 	}
 	router := NewRouter(deps)
-
-	dir := t.TempDir()
 	mustWrite(t, filepath.Join(dir, "docker-compose.yml"), `
 services:
   api:

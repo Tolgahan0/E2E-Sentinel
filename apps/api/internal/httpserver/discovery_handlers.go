@@ -86,7 +86,7 @@ func handleDiscoverProject(deps Dependencies) http.HandlerFunc {
 
 		var upsertedServices []services.Service
 		if deps.Services != nil {
-			discovered := discoverServices(r.Context(), project.RepositoryPath, findings, deps.Docker, deps.Logger)
+			discovered := discoverServices(r.Context(), project.RepositoryPath, findings, deps.Docker, deps.DockerWorkspaceHostPath, deps.Logger)
 			for _, svc := range discovered {
 				svc.ProjectID = projectID
 				stored, err := deps.Services.Upsert(r.Context(), svc)

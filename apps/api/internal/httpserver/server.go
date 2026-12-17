@@ -84,6 +84,8 @@ type Dependencies struct {
 	// Docker is optional: nil means "no Docker integration configured",
 	// handled the same as an unreachable daemon (spec §25 Phase 2).
 	Docker DockerLister
+	// DockerWorkspaceHostPath maps /workspace to its path on the Docker host.
+	DockerWorkspaceHostPath string
 	// Runner is optional: nil means "test execution is not configured"
 	// (SENTINEL_RUNNER_HOST_WORKSPACE_DIR unset) — every other feature
 	// works fine without it; POST /tests/{id}/run returns 503. Used for

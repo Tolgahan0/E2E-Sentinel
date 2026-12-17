@@ -14,9 +14,11 @@ discovered services:
    works even though the API's container image has no `docker` CLI.
 2. **Live Docker daemon status** (`internal/dockerclient`) — optional,
    best-effort. If reachable, running containers are matched to
-   compose-declared services by the `com.docker.compose.service` label,
+   compose-declared services by Compose file path and service name,
    enriching each service with its real container name, running state,
-   and actual bound ports.
+   and actual bound ports. If your `SENTINEL_WORKSPACE` uses a relative
+   path, set `SENTINEL_DOCKER_WORKSPACE_HOST_PATH` to the absolute
+   host path of the directory mounted at `/workspace`.
 
 ## Docker-unavailable is a normal state, not an error
 

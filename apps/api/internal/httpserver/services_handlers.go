@@ -86,7 +86,7 @@ func evidencePaths(f discovery.Finding) []string {
 // caller's request: a parse error or an unreachable daemon just means
 // less enrichment, per spec §25 Phase 2 ("Docker-unavailable state is
 // handled gracefully").
-func discoverServices(ctx context.Context, repositoryPath string, findings []discovery.Finding, docker DockerLister, logger zerolog.Logger) []services.Service {
+func discoverServices(ctx context.Context, repositoryPath string, findings []discovery.Finding, docker DockerLister, hostWorkspacePath string, logger zerolog.Logger) []services.Service {
 	var composeRelPaths []string
 	for _, f := range findings {
 		if f.Category == discovery.CategoryDocker && f.Name == "docker_compose" {
@@ -120,15 +120,29 @@ func discoverServices(ctx context.Context, repositoryPath string, findings []dis
 		return result
 	}
 
-	byServiceName := map[string]dockerclient.Container{}
-	for _, c := range containers {
-		if name := c.Labels[dockerclient.LabelComposeService]; name != "" {
-			byServiceName[name] = c
+	// Docker labels contain host paths. Translate the standard workspace
+	// bind mount before matching Compose config files.
+	hostRepoPath := repositoryPath
+	if rel, err := filepath.Rel("/workspace", repositoryPath); err == nil && filepath.IsLocal(rel) && filepath.IsAbs(hostWorkspacePath) {
+		hostRepoPath = filepath.Join(hostWorkspacePath, rel)
+	}
+
+	type serviceKey struct {
+		configFile string
+		name       string
+	}
+	byService := map[serviceKey]dockerclient.Container{}
+	for _, container := range containers {
+		name := container.Labels[dockerclient.LabelComposeService]
+		for _, configFile := range strings.Split(container.Labels[dockerclient.LabelComposeConfigFiles], ",") {
+			if name != "" && filepath.IsAbs(configFile) {
+				byService[serviceKey{filepath.Clean(configFile), name}] = container
+			}
 		}
 	}
 
 	for i, svc := range result {
-		container, ok := byServiceName[svc.Name]
+		container, ok := byService[serviceKey{filepath.Join(hostRepoPath, svc.SourcePath), svc.Name}]
 		if !ok {
 			continue
 		}

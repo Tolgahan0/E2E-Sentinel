@@ -17,11 +17,9 @@ type discoveredServiceJSON struct {
 	Metadata   map[string]any `json:"metadata"`
 }
 
-// TestServicesDiscovery_FullFlow validates Docker Compose service
-// discovery against the live stack. docker-compose.yml does not mount
-// the Docker socket by default (see docs/DOCKER_DISCOVERY.md), so
-// services are expected to be recorded with status "unknown" here —
-// that's the documented, graceful default, not a failure.
+// TestServicesDiscovery_FullFlow validates Compose discovery for a fixture
+// whose services have no containers. An unrelated Compose project can have
+// services with the same names without affecting their runtime status.
 func TestServicesDiscovery_FullFlow(t *testing.T) {
 	base := baseURL(t)
 
@@ -93,7 +91,7 @@ services:
 		t.Fatalf("expected an api service, got %+v", body.Services)
 	}
 	if api.Metadata["status"] != "unknown" {
-		t.Errorf("api status = %v, want unknown (Docker socket is not mounted in this stack)", api.Metadata["status"])
+		t.Errorf("api status = %v, want unknown (fixture has no running containers)", api.Metadata["status"])
 	}
 
 	// The env var value must never appear anywhere in the response.

@@ -76,6 +76,7 @@ services:
       fix-workspaces-init:
         condition: service_completed_successfully
     environment:
+      SENTINEL_DOCKER_WORKSPACE_HOST_PATH: ${SENTINEL_DOCKER_WORKSPACE_HOST_PATH:-${SENTINEL_WORKSPACE:-${PWD}/workspace}}
       SENTINEL_HTTP_ADDR: ":8080"
       SENTINEL_DATABASE_URL: "postgres://${POSTGRES_USER:-sentinel}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sentinel}?sslmode=disable"
       SENTINEL_REDIS_ADDR: "redis:6379"

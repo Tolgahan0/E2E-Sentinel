@@ -113,8 +113,9 @@ type ContainerPort struct {
 
 // Compose label keys Docker Compose sets on every container it manages.
 const (
-	LabelComposeProject = "com.docker.compose.project"
-	LabelComposeService = "com.docker.compose.service"
+	LabelComposeProject     = "com.docker.compose.project"
+	LabelComposeService     = "com.docker.compose.service"
+	LabelComposeConfigFiles = "com.docker.compose.project.config_files"
 )
 
 // ListContainers lists all containers (running and stopped) known to
